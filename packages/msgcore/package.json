@@ -4,6 +4,11 @@
   "description": "Structured messages with typed fields, JSON and XML conversion, and a binary file format",
   "keywords": ["messaging", "structured", "binary", "serialization", "ipc", "native", "electron"],
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IvywareAU/TargetcoreNode.git",
+    "directory": "packages/msgcore"
+  },
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "files": ["lib", "prebuilds", "LICENSE", "NOTICE"],

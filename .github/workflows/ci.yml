@@ -1,32 +1,36 @@
 name: CI
 on:
   push:
-    branches: [master]
+    branches: [master, 'claude/**']
   pull_request:
+  workflow_call:
 permissions:
   contents: read
+env:
+  # The C++ sources that go into the binary. Move these on purpose, not by accident.
+  MSGCORE_REF: f8c022073520329ae3b65b4c9c3574efb98832c6
+  MSGCOREUTILS_REF: 7301b504eb037c6dc3c82b54f34f1819f68f0fc8
 jobs:
-  build:
+  windows:
     strategy:
       fail-fast: false
       matrix:
         include:
-          # Msgcore needs Visual Studio 2026; check that each image has it.
           - { os: windows-2025-vs2026, arch: x64 }
           - { os: windows-11-arm, arch: arm64 }
-          - { os: ubuntu-24.04, arch: x64 }
-          - { os: ubuntu-24.04-arm, arch: arm64 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: TargetcoreNode }
-      - uses: actions/checkout@v4
-        with: { repository: IvywareAU/Msgcore, path: Msgcore }
-      - uses: actions/checkout@v4
-        with: { repository: IvywareAU/MsgcoreUtils, path: MsgcoreUtils }
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with: { repository: IvywareAU/Msgcore, path: Msgcore, ref: '${{ env.MSGCORE_REF }}' }
+      - uses: actions/checkout@v7
+        with: { repository: IvywareAU/MsgcoreUtils, path: MsgcoreUtils, ref: '${{ env.MSGCOREUTILS_REF }}' }
+      - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - name: Build, test and package
+      # bash stops at the first command that fails; the default PowerShell does not.
+      - name: Build, test and collect
+        shell: bash
         working-directory: TargetcoreNode
         run: |
           npm ci
@@ -34,16 +38,118 @@ jobs:
           npm test
           npm run typecheck
           npm run prebuild-binary -w @ivyware/msgcore
-      # The binary built once must load on every supported Node.js version.
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm test
-        working-directory: TargetcoreNode
-      - uses: actions/setup-node@v4
-        with: { node-version: 26 }
-      - run: npm test
-        working-directory: TargetcoreNode
-      - uses: actions/upload-artifact@v4
-        with:
-          name: prebuild-${{ matrix.os }}
-          path: TargetcoreNode/packages/msgcore/prebuilds
+          node packages/msgcore/test/wire.js write packages/msgcore/win32-${{ matrix.arch }}.p2p
+      - uses: actions/upload-artifact@v7
+        with: { name: 'prebuild-win32-${{ matrix.arch }}', path: TargetcoreNode/packages/msgcore/prebuilds, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        with: { name: 'wire-win32-${{ matrix.arch }}', path: 'TargetcoreNode/packages/msgcore/*.p2p', if-no-files-found: error }
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+        libc: [glibc, musl]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: TargetcoreNode }
+      - uses: actions/checkout@v7
+        with: { repository: IvywareAU/Msgcore, path: Msgcore, ref: '${{ env.MSGCORE_REF }}' }
+      - uses: actions/checkout@v7
+        with: { repository: IvywareAU/MsgcoreUtils, path: MsgcoreUtils, ref: '${{ env.MSGCOREUTILS_REF }}' }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: sh TargetcoreNode/packages/msgcore/scripts/build-linux.sh ${{ matrix.libc }}
+      - name: Write the wire-format sample
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work/TargetcoreNode/packages/msgcore \
+            node:24-${{ matrix.libc == 'musl' && 'alpine' || 'slim' }} \
+            node test/wire.js write linux-${{ matrix.arch }}-${{ matrix.libc }}.p2p
+      - uses: actions/upload-artifact@v7
+        with: { name: 'prebuild-linux-${{ matrix.arch }}-${{ matrix.libc }}', path: TargetcoreNode/packages/msgcore/prebuilds, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        with: { name: 'wire-linux-${{ matrix.arch }}-${{ matrix.libc }}', path: 'TargetcoreNode/packages/msgcore/*.p2p', if-no-files-found: error }
+
+  # The rest tests the tarball that users get, on machines without a compiler.
+  package:
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'prebuild-*', merge-multiple: true, path: packages/msgcore/prebuilds }
+      - run: npm pack -w @ivyware/msgcore
+      - uses: actions/upload-artifact@v7
+        with: { name: package, path: '*.tgz', if-no-files-found: error }
+
+  install-linux:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+        image: [node:22-slim, node:24-slim, node:26-slim, node:22-alpine, node:24-alpine, node:26-alpine]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: package, path: app }
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'wire-*', merge-multiple: true, path: app/wire }
+      - run: |
+          cp -r packages/msgcore/test app/test
+          docker run --rm -v "$PWD/app:/app" -w /app ${{ matrix.image }} sh -ec '
+            npm init -y >/dev/null && npm install ./*.tgz
+            mv test node_modules/@ivyware/msgcore/
+            node --test node_modules/@ivyware/msgcore/test/message.test.js
+            node node_modules/@ivyware/msgcore/test/wire.js check wire'
+
+  install-windows:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+        node: [22, 24, 26]
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ matrix.node }}' }
+      - uses: actions/download-artifact@v8
+        with: { name: package, path: app }
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'wire-*', merge-multiple: true, path: app/wire }
+      - working-directory: app
+        run: |
+          npm init -y >/dev/null && npm install ./*.tgz
+          cp -r ../packages/msgcore/test node_modules/@ivyware/msgcore/
+          node --test node_modules/@ivyware/msgcore/test/message.test.js
+          node node_modules/@ivyware/msgcore/test/wire.js check wire
+
+  electron:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v8
+        with: { name: package, path: app }
+      - working-directory: app
+        timeout-minutes: 10
+        run: |
+          npm init -y >/dev/null && npm install ./*.tgz electron@45
+          cp -r ../packages/msgcore/test node_modules/@ivyware/msgcore/
+          run=''
+          if [ "$RUNNER_OS" = Linux ]; then run='xvfb-run -a'; fi
+          $run npx electron --no-sandbox node_modules/@ivyware/msgcore/test/electron.js

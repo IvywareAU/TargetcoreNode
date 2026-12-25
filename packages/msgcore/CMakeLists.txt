@@ -15,6 +15,10 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(MSCS_BUILD_STATIC_LIBS ON CACHE BOOL "" FORCE)
 if(MSVC)
     add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/MP4>)
+else()
+    # Msgcore's INT08 is a plain char, which is unsigned on ARM Linux. It must cover the
+    # libraries as well as the addon, so it comes before add_subdirectory.
+    add_compile_options(-fsigned-char)
 endif()
 add_subdirectory("${MSGCOREUTILS_DIR}" msgcoreutils EXCLUDE_FROM_ALL)
 
@@ -42,6 +46,8 @@ if(WIN32)
 else()
     # The Msgcore headers need the same relaxation their own build uses.
     set_source_files_properties(src/convert.cpp PROPERTIES COMPILE_OPTIONS -fpermissive)
+    # The user's machine may have an older libstdc++ than the build machine.
+    target_link_options(msgcore_node PRIVATE -static-libstdc++ -static-libgcc)
 endif()
 if(MSVC AND CMAKE_JS_NODELIB_DEF AND CMAKE_JS_NODELIB_TARGET)
     execute_process(COMMAND ${CMAKE_AR} /def:${CMAKE_JS_NODELIB_DEF}
