@@ -15,6 +15,6 @@ case $libc in
       bash -ec "export PATH=\$PATH:/opt/node/bin; cmake --version; g++ --version; $steps" ;;
   musl)
     docker run --rm -v "$work:/work" node:24-alpine \
-      sh -ec "apk add --no-cache build-base cmake linux-headers; $steps" ;;
+      sh -ec "apk add --no-cache bash build-base cmake linux-headers; $steps" ;;
   *) echo "Use glibc or musl" >&2; exit 2 ;;
 esac

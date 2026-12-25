@@ -1,0 +1,29 @@
+name: Release
+# Push a tag such as msgcore-v1.0.0 to build, test and publish that version.
+#
+# npm accepts this workflow only after @ivyware/msgcore exists there and names this
+# repository and release.yml as its trusted publisher. npm adds a provenance statement
+# only while this repository is public.
+on:
+  push:
+    tags: ['msgcore-v*']
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: ci
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, registry-url: 'https://registry.npmjs.org' }
+      - uses: actions/download-artifact@v8
+        with: { name: package }
+      - name: Check that the tag matches the package version
+        run: test "ivyware-msgcore-${GITHUB_REF_NAME#msgcore-v}.tgz" = "$(ls *.tgz)"
+      - run: npm publish ./*.tgz --access public

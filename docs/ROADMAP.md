@@ -16,10 +16,22 @@ The engineering part of the release plan dated 2026-12-12. Budget, pricing and m
 - **`scripts/prebuild.js` in place of `prebuildify`.** `prebuildify` drives `node-gyp`; this script writes the same `prebuilds/` layout from the CMake build, and `node-gyp-build` loads it.
 - **No install script.** The tarball has no C++ sources, so a missing platform gives a clear load error, not a failed compile.
 
+- **Old systems.** Linux glibc binaries are built against glibc 2.28 with libstdc++ linked in, the oldest that Node.js itself supports. Alpine gets its own musl binary.
+- **Signed `char` on ARM.** Msgcore's `INT08` is a plain `char`, which is unsigned on ARM Linux, so -128 read back as 128. The addon compiles everything with `-fsigned-char`. Other Msgcore builds for ARM Linux still have the fault.
+- **Pinned C++ sources.** `ci.yml` names the exact Msgcore and MsgcoreUtils commits that go into a release.
+
+## Releasing @ivyware/msgcore
+
+1. Set the version in `packages/msgcore/package.json` and merge it with CI green.
+2. The first version must be published by hand, because npm accepts a trusted publisher only for a package that exists. Download the `package` artifact of that CI run and run `npm publish <file>.tgz --access public`.
+3. On npmjs.com, add `IvywareAU/TargetcoreNode` with workflow `release.yml` and environment `npm` as the trusted publisher.
+4. From then on, push a tag such as `msgcore-v1.0.0`.
+
+npm records provenance only when this repository is public.
+
 ## Differences from the plan
 
 - **macOS is not in the matrix.** Msgcore has no macOS port. Port it, or drop macOS from the plan's six targets.
-- **musl is not in the matrix yet.** Msgcore has not been built against musl.
 
 ## Open questions
 
