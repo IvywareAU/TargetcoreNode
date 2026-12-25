@@ -19,6 +19,10 @@ else()
     # Msgcore's INT08 is a plain char, which is unsigned on ARM Linux. It must cover the
     # libraries as well as the addon, so it comes before add_subdirectory.
     add_compile_options(-fsigned-char)
+    execute_process(COMMAND ${CMAKE_CXX_COMPILER} -dumpmachine OUTPUT_VARIABLE TARGET_TRIPLE)
+    if(TARGET_TRIPLE MATCHES "musl")
+        add_compile_options(-include "${CMAKE_CURRENT_SOURCE_DIR}/src/musl_null.h")
+    endif()
 endif()
 add_subdirectory("${MSGCOREUTILS_DIR}" msgcoreutils EXCLUDE_FROM_ALL)
 
