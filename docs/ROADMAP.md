@@ -5,8 +5,8 @@ The engineering part of the release plan dated 2026-12-12. Budget, pricing and m
 ## Order and gates
 
 1. **Msgcore 1.0**: `npm install` passes on every platform target.
-2. **Targetcore 1.0** (early June 2027): the three demos run, and cross-platform wire-format tests pass.
-3. **NextStep 2.0** (October 2027): the shared JavaScript API is agreed and a migration guide exists.
+2. **Targetcore 1.0**: the three demos run, and cross-platform wire-format tests pass.
+3. **NextStep 2.0**: the shared JavaScript API is agreed and a migration guide exists.
 
 ## Decisions
 
