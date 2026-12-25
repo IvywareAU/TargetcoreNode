@@ -104,7 +104,7 @@ jobs:
           docker run --rm -v "$PWD/app:/app" -w /app ${{ matrix.image }} sh -ec '
             npm init -y >/dev/null && npm install ./*.tgz
             mv test node_modules/@ivyware/msgcore/
-            node --test node_modules/@ivyware/msgcore/test/message.test.js
+            node node_modules/@ivyware/msgcore/test/message.test.js
             node node_modules/@ivyware/msgcore/test/wire.js check wire'
 
   install-windows:
@@ -128,7 +128,7 @@ jobs:
         run: |
           npm init -y >/dev/null && npm install ./*.tgz
           cp -r ../packages/msgcore/test node_modules/@ivyware/msgcore/
-          node --test node_modules/@ivyware/msgcore/test/message.test.js
+          node node_modules/@ivyware/msgcore/test/message.test.js
           node node_modules/@ivyware/msgcore/test/wire.js check wire
 
   electron:
