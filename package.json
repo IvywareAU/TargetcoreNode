@@ -1,0 +1,13 @@
+{
+  "name": "targetcore-node",
+  "private": true,
+  "description": "Node.js packages for Msgcore, Targetcore and NextStep",
+  "license": "Apache-2.0",
+  "workspaces": ["packages/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "npm run build -w @ivyware/msgcore",
+    "test": "npm test -w @ivyware/msgcore",
+    "typecheck": "npm run typecheck -w @ivyware/msgcore"
+  }
+}

@@ -1,0 +1,35 @@
+# @ivyware/msgcore
+
+Structured messages for Node.js: a named tree of typed fields, with JSON and XML conversion and a
+binary file format. It is a native addon over the Msgcore C++ library, and needs no compiler to install.
+
+```js
+const { Message } = require('@ivyware/msgcore')
+
+const cue = new Message('Cue')
+cue.root.set('Scene', 'Sunrise')
+cue.root.set('Levels', [0, 128, 255])
+cue.root.set('Channel', 12, { type: 'uint16' })
+
+console.log(JSON.stringify(cue)) // {"Cue":{"Scene":"Sunrise","Levels":[0,128,255],"Channel":12}}
+cue.save('cue.p2p')
+console.log(Message.open('cue.p2p').root.get('Scene')) // Sunrise
+```
+
+## Things to know
+
+- **Numbers.** Whole numbers in the 32-bit range are stored as `int32`, others as `double`. Pass `{ type }` for another width. `int64` and `uint64` read back as `bigint`.
+- **Names** ignore case, hold at most 63 characters, and cannot contain `.` or `@`.
+- **Strings** hold at most 32,767 UTF-16 units and no NUL. Use a `Uint8Array` for more.
+- **Fields stay valid** while the message changes around them. After a field is deleted, using it throws an error with code `ERR_MSGCORE_STALE_FIELD`.
+- **JSON loses type widths.** Every whole number in a JSON document is read as `int64`, so it comes back as a `bigint`. XML and `.p2p` files keep the type.
+- **Memory** is freed at garbage collection. Call `close()` to free it sooner.
+
+## Not covered yet
+
+- Reading or writing vectors (arrays that contain objects), except through JSON and XML
+- Messages as an in-memory binary buffer: Msgcore's C API saves only to a file
+- Attributes other than numbers and strings
+- Time fields, and writing `float`
+
+The API is in [`lib/index.d.ts`](lib/index.d.ts). Apache 2.0.

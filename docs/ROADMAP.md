@@ -1,0 +1,28 @@
+# Roadmap
+
+The engineering part of the release plan dated 2026-12-12. Budget, pricing and marketing stay in the plan itself.
+
+## Order and gates
+
+1. **Msgcore 1.0**: `npm install` passes on every platform target.
+2. **Targetcore 1.0** (early June 2027): the three demos run, and cross-platform wire-format tests pass.
+3. **NextStep 2.0** (October 2027): the shared JavaScript API is agreed and a migration guide exists.
+
+## Decisions
+
+- **Node-API through `node-addon-api`, built by `cmake-js`.** One binary per platform serves every supported Node.js version.
+- **Static linking.** Msgcore and MsgcoreUtils are linked into `msgcore.node`, so there is no second library to find at load time.
+- **Inodes, not handles.** Any Msgcore mutation can move the heap and invalidate live handles. JavaScript holds a checked inode, which Msgcore refuses once the node is gone.
+- **`scripts/prebuild.js` in place of `prebuildify`.** `prebuildify` drives `node-gyp`; this script writes the same `prebuilds/` layout from the CMake build, and `node-gyp-build` loads it.
+- **No install script.** The tarball has no C++ sources, so a missing platform gives a clear load error, not a failed compile.
+
+## Differences from the plan
+
+- **macOS is not in the matrix.** Msgcore has no macOS port. Port it, or drop macOS from the plan's six targets.
+- **musl is not in the matrix yet.** Msgcore has not been built against musl.
+
+## Open questions
+
+- Is NextStep the 2.0 of `@ivyware/targetcore`, or its own product?
+- Do RS-232 and DMX512 ship inside `@ivyware/targetcore` or in `@ivyware/targetcore-serial`? Either way they need flat C entry points first.
+- How do message bodies pass between the two addons, when each links its own copy of Msgcore? An in-memory save and load in `Msgcore_c.h` would settle it.

@@ -1,0 +1,49 @@
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Msgcore needs Visual Studio 2026; check that each image has it.
+          - { os: windows-2025-vs2026, arch: x64 }
+          - { os: windows-11-arm, arch: arm64 }
+          - { os: ubuntu-24.04, arch: x64 }
+          - { os: ubuntu-24.04-arm, arch: arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: TargetcoreNode }
+      - uses: actions/checkout@v4
+        with: { repository: IvywareAU/Msgcore, path: Msgcore }
+      - uses: actions/checkout@v4
+        with: { repository: IvywareAU/MsgcoreUtils, path: MsgcoreUtils }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Build, test and package
+        working-directory: TargetcoreNode
+        run: |
+          npm ci
+          npm run build
+          npm test
+          npm run typecheck
+          npm run prebuild-binary -w @ivyware/msgcore
+      # The binary built once must load on every supported Node.js version.
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+        working-directory: TargetcoreNode
+      - uses: actions/setup-node@v4
+        with: { node-version: 26 }
+      - run: npm test
+        working-directory: TargetcoreNode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prebuild-${{ matrix.os }}
+          path: TargetcoreNode/packages/msgcore/prebuilds

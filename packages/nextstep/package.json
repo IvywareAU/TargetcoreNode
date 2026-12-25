@@ -1,0 +1,7 @@
+{
+  "name": "@ivyware/nextstep",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Preview of the C++23 message kernel (not implemented yet)",
+  "license": "Apache-2.0"
+}
