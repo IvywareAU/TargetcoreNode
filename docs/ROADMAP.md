@@ -23,9 +23,9 @@ The engineering part of the release plan dated 2026-12-12. Budget, pricing and m
 ## Releasing @ivyware/msgcore
 
 1. Set the version in `packages/msgcore/package.json` and merge it with CI green.
-2. The first version must be published by hand, because npm accepts a trusted publisher only for a package that exists. Download the `package` artifact of that CI run and run `npm publish <file>.tgz --access public`.
-3. On npmjs.com, add `IvywareAU/TargetcoreNode` with workflow `release.yml` and environment `npm` as the trusted publisher.
-4. From then on, push a tag such as `msgcore-v1.0.0`.
+2. Push a tag such as `msgcore-v1.0.0`. `release.yml` builds, tests and publishes it.
+
+Once only: npm accepts a trusted publisher only for a package that exists. So 0.1.0 is published by hand, from the `package` artifact of a CI run, and then `IvywareAU/TargetcoreNode` with workflow `release.yml` and environment `npm` is set as the trusted publisher. 1.0.0 is the first version with provenance.
 
 npm records provenance only when this repository is public.
 

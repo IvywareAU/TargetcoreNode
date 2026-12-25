@@ -1,6 +1,6 @@
 {
   "name": "@ivyware/msgcore",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Structured messages with typed fields, JSON and XML conversion, and a binary file format",
   "keywords": ["messaging", "structured", "binary", "serialization", "ipc", "native", "electron"],
   "license": "Apache-2.0",

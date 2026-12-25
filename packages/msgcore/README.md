@@ -16,6 +16,11 @@ cue.save('cue.p2p')
 console.log(Message.open('cue.p2p').root.get('Scene')) // Sunrise
 ```
 
+## Platforms
+
+Node.js 22 or later, or Electron, on Windows and Linux, x64 and ARM64. Linux needs glibc 2.28 or later, or musl (Alpine).
+There is no macOS build.
+
 ## Things to know
 
 - **Numbers.** Whole numbers in the 32-bit range are stored as `int32`, others as `double`. Pass `{ type }` for another width. `int64` and `uint64` read back as `bigint`.
