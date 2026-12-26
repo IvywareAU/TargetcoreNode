@@ -145,6 +145,40 @@ jobs:
           node node_modules/@ivyware/msgcore/test/wire.js check wire/msgcore
           node node_modules/@ivyware/targetcore/test/wire.js check wire/targetcore
 
+  demos:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025-vs2026, windows-11-arm, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: TargetcoreNode }
+      - uses: actions/checkout@v7
+        with: { repository: IvywareAU/Msgcore, path: Msgcore, ref: '${{ env.MSGCORE_REF }}' }
+      - uses: actions/checkout@v7
+        with: { repository: IvywareAU/Targetcore, path: Targetcore, ref: '${{ env.TARGETCORE_REF }}' }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v8
+        with: { name: package, path: built }
+      - name: Build the C++ service
+        working-directory: TargetcoreNode/demos/electron-service
+        run: npm run service:build
+      - name: Run the demos
+        timeout-minutes: 10
+        run: |
+          built=$(ls -d "$PWD"/built/*.tgz)
+          run=''
+          if [ "$RUNNER_OS" = Linux ]; then run='xvfb-run -a'; fi
+          for demo in electron-service browser-tabs; do
+            cd "$GITHUB_WORKSPACE/TargetcoreNode/demos/$demo"
+            npm install --no-save $built
+            $run npx electron --no-sandbox test.js
+          done
+
   electron:
     needs: package
     strategy:
