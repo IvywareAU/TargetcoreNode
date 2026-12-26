@@ -4,10 +4,10 @@ Peer-to-peer messaging for Node.js and Electron, between threads, processes and 
 hub an address, such as `App.Server`, and Targetcore routes messages to it through the hubs in
 between. There is no separate broker to run.
 
-Use it for inter-process communication (IPC) over a named pipe, for P2P networking over TCP, over a
-serial line, or between two hubs in one process. With key files, messages are encrypted end to end. It is a native
-addon over the Targetcore C++ library, so Node.js and C++ programs can message each other. It needs no
-compiler to install.
+Use it for inter-process communication (IPC) over a named pipe, for P2P networking over TCP or a
+serial line, or between two hubs in one process. With key files, messages are encrypted end to end.
+It is a native addon over the Targetcore C++ library, so Node.js and C++ programs can message each
+other. It needs no compiler to install.
 
 ```
 npm install @ivyware/targetcore @ivyware/msgcore
