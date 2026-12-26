@@ -1,6 +1,6 @@
 {
   "name": "@ivyware/targetcore",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Hub-addressed message routing between processes and machines, over TCP and named pipes",
   "keywords": ["messaging", "routing", "hub", "ipc", "named-pipe", "tcp", "native", "electron"],
   "license": "Apache-2.0",
