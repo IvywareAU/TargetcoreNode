@@ -98,6 +98,7 @@ await server.listen({ serial: 'COM3' })               // one end
 await client.connect('App', { serial: '/dev/ttyUSB0' }) // the other
 ```
 
+- **Tested over virtual ports only**, on Windows and Linux. It has not been tried over a real cable yet.
 - **Both ends are hubs.** The line carries Targetcore's own frames, so this is not a way to talk to a serial device.
 - **The line is fixed** at 115200 baud, 8 data bits, no parity, 1 stop bit and no flow control. The largest message takes about 3 seconds.
 - **Security** is by key files or `'none'`. The default refuses serial lines, since a cable can lead to another machine.
