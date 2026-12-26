@@ -4,7 +4,7 @@ npm packages over the Msgcore, Targetcore and NextStep C++ libraries.
 
 | Package | Status |
 |---|---|
-| [`@ivyware/msgcore`](packages/msgcore) | 1.0.0, for Windows and Linux on x64 and ARM64 |
+| [`@ivyware/msgcore`](packages/msgcore) | 1.0.1, for Windows and Linux on x64 and ARM64 |
 | [`@ivyware/targetcore`](packages/targetcore) | 0.1.0, for the same platforms; not on npm yet |
 | [`@ivyware/targetcore-serial`](packages/targetcore-serial) | Not decided: a package of its own, or part of `@ivyware/targetcore` |
 | [`@ivyware/nextstep`](packages/nextstep) | Not started |
