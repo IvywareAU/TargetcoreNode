@@ -155,6 +155,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { path: TargetcoreNode }
+      - run: grep = TargetcoreNode/cpp-sources.env >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with: { repository: IvywareAU/Msgcore, path: Msgcore, ref: '${{ env.MSGCORE_REF }}' }
       - uses: actions/checkout@v7
