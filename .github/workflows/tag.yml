@@ -1,0 +1,38 @@
+name: Tag
+# When an update pull request (a release/ branch of update.yml) is merged, pushes the tag of
+# each package whose version is new. The tag starts release.yml, which publishes to npm.
+on:
+  pull_request:
+    types: [closed]
+permissions:
+  contents: read
+jobs:
+  tag:
+    if: >-
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # The app's token: a tag pushed with the workflow's own does not start release.yml.
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+      - run: |
+          for name in msgcore targetcore; do
+            version=$(jq -r .version "packages/$name/package.json")
+            before=$(git show "HEAD^:packages/$name/package.json" | jq -r .version)
+            if [ "$version" != "$before" ]; then
+              git tag "$name-v$version"
+              git push origin "$name-v$version"
+            fi
+          done

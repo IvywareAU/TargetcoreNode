@@ -30,6 +30,8 @@ The engineering part of the release plan dated 2026-12-12. Budget, pricing and m
 1. Set the version in the package's `package.json` and merge it with CI green.
 2. Push a tag such as `msgcore-v1.0.0` or `targetcore-v1.0.0`. `release.yml` builds, tests and publishes it.
 
+A Msgcore or Targetcore C++ release does this by itself: `update.yml` opens a pull request that builds with it and raises the patch version, and merging that pull request pushes the tags. For new functions, add them to the pull request and raise the version to match.
+
 Once only: npm accepts a trusted publisher only for a package that exists. So 0.1.0 of each package is published by hand, from the `package` artifact of a CI run, and then `IvywareAU/TargetcoreNode` with workflow `release.yml` and environment `npm` is set as the trusted publisher. The versions after it have provenance.
 
 npm records provenance only when this repository is public.
