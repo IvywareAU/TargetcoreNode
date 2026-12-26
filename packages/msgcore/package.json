@@ -1,8 +1,12 @@
 {
   "name": "@ivyware/msgcore",
-  "version": "1.0.1",
-  "description": "Structured messages with typed fields, JSON and XML conversion, and a binary file format",
-  "keywords": ["messaging", "structured", "binary", "serialization", "ipc", "native", "electron"],
+  "version": "1.0.2",
+  "description": "Structured messages for Node.js and Electron: a hierarchical data store of named, typed fields, with binary serialization to a file and conversion from JSON to XML and XML to JSON.",
+  "keywords": [
+    "serialization", "binary", "binary-serialization", "binary-format", "structured-data", "hierarchical",
+    "data-store", "tree", "typed", "json", "xml", "json-to-xml",
+    "xml-to-json", "message", "messaging", "native", "electron"
+  ],
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
