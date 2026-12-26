@@ -1,7 +1,11 @@
 # @ivyware/msgcore
 
-Structured messages for Node.js: a named tree of typed fields, with JSON and XML conversion and a
-binary file format. It is a native addon over the Msgcore C++ library, and needs no compiler to install.
+Structured messages for Node.js and Electron: a hierarchical data store that keeps named, typed fields
+in a tree. Save the tree as one binary file, or convert it from JSON to XML and from XML to JSON.
+
+Msgcore works on its own, and is the message format for peer-to-peer messaging with
+[`@ivyware/targetcore`](https://www.npmjs.com/package/@ivyware/targetcore). It is a native addon over
+the Msgcore C++ library, and needs no compiler to install.
 
 ```js
 const { Message } = require('@ivyware/msgcore')
