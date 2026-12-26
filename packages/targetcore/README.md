@@ -4,8 +4,8 @@ Peer-to-peer messaging for Node.js and Electron, between threads, processes and 
 hub an address, such as `App.Server`, and Targetcore routes messages to it through the hubs in
 between. There is no separate broker to run.
 
-Use it for inter-process communication (IPC) over a named pipe, for P2P networking over TCP, or
-between two hubs in one process. With key files, messages are encrypted end to end. It is a native
+Use it for inter-process communication (IPC) over a named pipe, for P2P networking over TCP, over a
+serial line, or between two hubs in one process. With key files, messages are encrypted end to end. It is a native
 addon over the Targetcore C++ library, so Node.js and C++ programs can message each other. It needs no
 compiler to install.
 
@@ -71,7 +71,7 @@ route, the sender gets an `undeliverable` event.
 
 | `security` | Who may connect | Encrypted |
 |---|---|---|
-| `'local'` (default) | Programs on this machine | No |
+| `'local'` (default) | Programs on this machine. No serial lines | No |
 | `'none'` | Anybody who can reach the port | No |
 | Key files | Peers on the allow list | Yes, and hubs on the way cannot read messages |
 
@@ -88,6 +88,22 @@ const hub = new Hub('App', {
   security: { identity: 'server.key', allowList: 'allow.txt', revocationList: false }
 })
 ```
+
+## Serial lines
+
+Two hubs can talk over an RS-232 line, with a null-modem cable between their ports:
+
+```js
+await server.listen({ serial: 'COM3' })               // one end
+await client.connect('App', { serial: '/dev/ttyUSB0' }) // the other
+```
+
+- **Both ends are hubs.** The line carries Targetcore's own frames, so this is not a way to talk to a serial device.
+- **The line is fixed** at 115200 baud, 8 data bits, no parity, 1 stop bit and no flow control. The largest message takes about 3 seconds.
+- **Security** is by key files or `'none'`. The default refuses serial lines, since a cable can lead to another machine.
+- **Nothing tells a hub that the other end has gone**, so there may be no `disconnect`. A client can leave and come back. After the listening end restarts, close the hubs at both ends and start them again, that end first.
+- **A client whose port is missing** tries again every 20 seconds. `listen()` rejects at once.
+- **On Linux** the user must be allowed to open the device, usually through the group `dialout`.
 
 ## Platforms
 

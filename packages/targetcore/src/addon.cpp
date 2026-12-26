@@ -396,6 +396,22 @@ Napi::Value CreateIdentity(const Napi::CallbackInfo& info)
     return out;
 }
 
+#ifndef _WIN32
+// serialPort(path) -> a port number for it. The library opens the device that the variable
+// P2P_COM<number> names.
+Napi::Value SerialPort(const Napi::CallbackInfo& info)
+{
+    static std::mutex mutex;
+    static std::map<std::string, int> numbers;
+    const std::string path = info[0].As<Napi::String>();
+    std::lock_guard<std::mutex> lock(mutex);
+    // From 1000, clear of any that the user has set.
+    const auto [entry, added] = numbers.try_emplace(path, 1000 + static_cast<int>(numbers.size()));
+    if (added) setenv(("P2P_COM" + std::to_string(entry->second)).c_str(), path.c_str(), 1);
+    return Napi::Number::New(info.Env(), entry->second);
+}
+#endif
+
 Napi::Value Matches(const Napi::CallbackInfo& info)
 {
     return Napi::Boolean::New(info.Env(), msgcore_wildcard_match_u8(
@@ -406,6 +422,9 @@ Napi::Object Init(Napi::Env env, Napi::Object exports)
 {
     exports.Set("version", Napi::String::New(env, TARGETCORE_VERSION_STRING));
     exports.Set("createIdentity", Napi::Function::New(env, CreateIdentity));
+#ifndef _WIN32
+    exports.Set("serialPort", Napi::Function::New(env, SerialPort));
+#endif
     exports.Set("matches", Napi::Function::New(env, Matches));
     exports.Set("log", Napi::Function::New(env, [](const Napi::CallbackInfo& info) {
         LogToStderr(info[0].As<Napi::Boolean>());

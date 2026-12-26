@@ -36,6 +36,10 @@ Once only: npm accepts a trusted publisher only for a package that exists. So 0.
 
 npm records provenance only when this repository is public.
 
+## Serial lines
+
+`test/serial.test.js` needs two ports with a line between them, which `TARGETCORE_SERIAL=COM1,COM3` names. It skips the exchange without them. CI uses a pair of virtual terminals on Linux. On Windows it has run against a virtual port pair (com0com), by hand. A real cable has not been tried yet: that takes two ports, on one computer or two, and a null-modem cable.
+
 ## Demos
 
 Each demo is a program of its own, outside the npm workspaces, and takes both packages from npm. CI runs them with the packages it has just built. Electron plays the browser in the test of `browser-tabs`.
@@ -47,4 +51,4 @@ Each demo is a program of its own, outside the npm workspaces, and takes both pa
 ## Open questions
 
 - Is NextStep the 2.0 of `@ivyware/targetcore`, or its own product?
-- Do RS-232 serial lines ship inside `@ivyware/targetcore` or as `@ivyware/targetcore-serial`? The addon contains the transport already, undocumented, so either way is a small change.
+- Do RS-232 serial lines stay inside `@ivyware/targetcore`, or move to `@ivyware/targetcore-serial`? The addon contains the transport either way. A package of its own would be a thin wrapper.
