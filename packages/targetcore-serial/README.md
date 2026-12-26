@@ -1,5 +1,5 @@
 # @ivyware/targetcore-serial
 
-Not implemented yet. `Targetcore_c.h` has no RS-232 or DMX512 functions, so the C++ classes
-(`P2PeerCon232`, `P2PeerConDmx`) need flat C entry points first. The plan also leaves open whether
-these transports ship here or inside `@ivyware/targetcore`.
+Not published. It holds the name in case RS-232 serial lines ship as a package of their own. The
+other option is to include them in [`@ivyware/targetcore`](../targetcore), whose addon already
+contains the transport but does not document it.

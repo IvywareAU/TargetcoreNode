@@ -2,6 +2,6 @@
   "name": "@ivyware/targetcore-serial",
   "version": "0.0.0",
   "private": true,
-  "description": "RS-232 and DMX512 transports for @ivyware/targetcore (not implemented yet)",
+  "description": "RS-232 serial lines for @ivyware/targetcore (name reserved)",
   "license": "Apache-2.0"
 }

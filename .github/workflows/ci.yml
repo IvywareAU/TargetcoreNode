@@ -10,6 +10,7 @@ env:
   # The C++ sources that go into the binary. Move these on purpose, not by accident.
   MSGCORE_REF: f8c022073520329ae3b65b4c9c3574efb98832c6
   MSGCOREUTILS_REF: 7301b504eb037c6dc3c82b54f34f1819f68f0fc8
+  TARGETCORE_REF: 955ab7ba5cdbdc9cdb98a21c05b4b5fed32b7e3a
 jobs:
   windows:
     strategy:
@@ -26,6 +27,8 @@ jobs:
         with: { repository: IvywareAU/Msgcore, path: Msgcore, ref: '${{ env.MSGCORE_REF }}' }
       - uses: actions/checkout@v7
         with: { repository: IvywareAU/MsgcoreUtils, path: MsgcoreUtils, ref: '${{ env.MSGCOREUTILS_REF }}' }
+      - uses: actions/checkout@v7
+        with: { repository: IvywareAU/Targetcore, path: Targetcore, ref: '${{ env.TARGETCORE_REF }}' }
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       # bash stops at the first command that fails; the default PowerShell does not.
@@ -37,12 +40,14 @@ jobs:
           npm run build
           npm test
           npm run typecheck
-          npm run prebuild-binary -w @ivyware/msgcore
-          node packages/msgcore/test/wire.js write packages/msgcore/win32-${{ matrix.arch }}.p2p
+          npm run prebuild-binary
+          mkdir -p wire/msgcore wire/targetcore
+          node packages/msgcore/test/wire.js write wire/msgcore/win32-${{ matrix.arch }}.p2p
+          node packages/targetcore/test/wire.js write wire/targetcore/win32-${{ matrix.arch }}.wire
       - uses: actions/upload-artifact@v7
-        with: { name: 'prebuild-win32-${{ matrix.arch }}', path: TargetcoreNode/packages/msgcore/prebuilds, if-no-files-found: error }
+        with: { name: 'prebuild-win32-${{ matrix.arch }}', path: 'TargetcoreNode/packages/*/prebuilds', if-no-files-found: error }
       - uses: actions/upload-artifact@v7
-        with: { name: 'wire-win32-${{ matrix.arch }}', path: 'TargetcoreNode/packages/msgcore/*.p2p', if-no-files-found: error }
+        with: { name: 'wire-win32-${{ matrix.arch }}', path: TargetcoreNode/wire, if-no-files-found: error }
 
   linux:
     strategy:
@@ -58,20 +63,25 @@ jobs:
         with: { repository: IvywareAU/Msgcore, path: Msgcore, ref: '${{ env.MSGCORE_REF }}' }
       - uses: actions/checkout@v7
         with: { repository: IvywareAU/MsgcoreUtils, path: MsgcoreUtils, ref: '${{ env.MSGCOREUTILS_REF }}' }
+      - uses: actions/checkout@v7
+        with: { repository: IvywareAU/Targetcore, path: Targetcore, ref: '${{ env.TARGETCORE_REF }}' }
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - run: sh TargetcoreNode/packages/msgcore/scripts/build-linux.sh ${{ matrix.libc }}
-      - name: Write the wire-format sample
+      - run: sh TargetcoreNode/scripts/build-linux.sh ${{ matrix.libc }}
+      - name: Write the wire-format samples
         run: |
-          docker run --rm -v "$PWD:/work" -w /work/TargetcoreNode/packages/msgcore \
+          mkdir -p TargetcoreNode/wire/msgcore TargetcoreNode/wire/targetcore
+          docker run --rm -v "$PWD:/work" -w /work/TargetcoreNode \
             node:24-${{ matrix.libc == 'musl' && 'alpine' || 'slim' }} \
-            node test/wire.js write linux-${{ matrix.arch }}-${{ matrix.libc }}.p2p
+            sh -ec '
+              node packages/msgcore/test/wire.js write wire/msgcore/linux-${{ matrix.arch }}-${{ matrix.libc }}.p2p
+              node packages/targetcore/test/wire.js write wire/targetcore/linux-${{ matrix.arch }}-${{ matrix.libc }}.wire'
       - uses: actions/upload-artifact@v7
-        with: { name: 'prebuild-linux-${{ matrix.arch }}-${{ matrix.libc }}', path: TargetcoreNode/packages/msgcore/prebuilds, if-no-files-found: error }
+        with: { name: 'prebuild-linux-${{ matrix.arch }}-${{ matrix.libc }}', path: 'TargetcoreNode/packages/*/prebuilds', if-no-files-found: error }
       - uses: actions/upload-artifact@v7
-        with: { name: 'wire-linux-${{ matrix.arch }}-${{ matrix.libc }}', path: 'TargetcoreNode/packages/msgcore/*.p2p', if-no-files-found: error }
+        with: { name: 'wire-linux-${{ matrix.arch }}-${{ matrix.libc }}', path: TargetcoreNode/wire, if-no-files-found: error }
 
-  # The rest tests the tarball that users get, on machines without a compiler.
+  # The rest tests the tarballs that users get, on machines without a compiler.
   package:
     needs: [windows, linux]
     runs-on: ubuntu-24.04
@@ -80,8 +90,8 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - uses: actions/download-artifact@v8
-        with: { pattern: 'prebuild-*', merge-multiple: true, path: packages/msgcore/prebuilds }
-      - run: npm pack -w @ivyware/msgcore
+        with: { pattern: 'prebuild-*', merge-multiple: true, path: packages }
+      - run: npm pack -w @ivyware/msgcore -w @ivyware/targetcore
       - uses: actions/upload-artifact@v7
         with: { name: package, path: '*.tgz', if-no-files-found: error }
 
@@ -100,12 +110,14 @@ jobs:
       - uses: actions/download-artifact@v8
         with: { pattern: 'wire-*', merge-multiple: true, path: app/wire }
       - run: |
-          cp -r packages/msgcore/test app/test
+          for p in msgcore targetcore; do mkdir -p app/tests/$p; cp -r packages/$p/test app/tests/$p/; done
           docker run --rm -v "$PWD/app:/app" -w /app ${{ matrix.image }} sh -ec '
             npm init -y >/dev/null && npm install ./*.tgz
-            mv test node_modules/@ivyware/msgcore/
+            cp -r tests/* node_modules/@ivyware/
             node node_modules/@ivyware/msgcore/test/message.test.js
-            node node_modules/@ivyware/msgcore/test/wire.js check wire'
+            node node_modules/@ivyware/targetcore/test/hub.test.js
+            node node_modules/@ivyware/msgcore/test/wire.js check wire/msgcore
+            node node_modules/@ivyware/targetcore/test/wire.js check wire/targetcore'
 
   install-windows:
     needs: package
@@ -127,9 +139,11 @@ jobs:
       - working-directory: app
         run: |
           npm init -y >/dev/null && npm install ./*.tgz
-          cp -r ../packages/msgcore/test node_modules/@ivyware/msgcore/
+          for p in msgcore targetcore; do cp -r ../packages/$p/test node_modules/@ivyware/$p/; done
           node node_modules/@ivyware/msgcore/test/message.test.js
-          node node_modules/@ivyware/msgcore/test/wire.js check wire
+          node node_modules/@ivyware/targetcore/test/hub.test.js
+          node node_modules/@ivyware/msgcore/test/wire.js check wire/msgcore
+          node node_modules/@ivyware/targetcore/test/wire.js check wire/targetcore
 
   electron:
     needs: package
@@ -149,7 +163,9 @@ jobs:
         timeout-minutes: 10
         run: |
           npm init -y >/dev/null && npm install ./*.tgz electron@45
-          cp -r ../packages/msgcore/test node_modules/@ivyware/msgcore/
+          for p in msgcore targetcore; do cp -r ../packages/$p/test node_modules/@ivyware/$p/; done
           run=''
           if [ "$RUNNER_OS" = Linux ]; then run='xvfb-run -a'; fi
-          $run npx electron --no-sandbox node_modules/@ivyware/msgcore/test/electron.js
+          for p in msgcore targetcore; do
+            $run npx electron --no-sandbox node_modules/@ivyware/$p/test/electron.js
+          done

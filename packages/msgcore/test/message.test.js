@@ -4,6 +4,8 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
+const { once } = require('node:events')
+const { Worker } = require('node:worker_threads')
 const { Message, Field, msgcoreVersion } = require('..')
 
 const STALE = { code: 'ERR_MSGCORE_STALE_FIELD' }
@@ -189,4 +191,16 @@ test('a closed message refuses use, and closing twice is safe', () => {
   m.close()
   assert.throws(() => root.get('a'), /closed/)
   assert.throws(() => m.name, /closed/)
+})
+
+test('a worker thread can end during a call', async () => {
+  const code = `const { Message } = require(${JSON.stringify(path.join(__dirname, '..'))})
+    const m = new Message()
+    require('node:worker_threads').parentPort.postMessage('ready')
+    for (let i = 0; ; ++i) { m.root.set('a' + i % 50, 'x'); m.toJSONText() }`
+  for (let i = 0; i < 10; ++i) {
+    const worker = new Worker(code, { eval: true })
+    await once(worker, 'message')
+    await worker.terminate()
+  }
 })

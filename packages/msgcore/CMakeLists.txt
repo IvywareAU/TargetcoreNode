@@ -21,7 +21,7 @@ else()
     add_compile_options(-fsigned-char)
     execute_process(COMMAND ${CMAKE_CXX_COMPILER} -dumpmachine OUTPUT_VARIABLE TARGET_TRIPLE)
     if(TARGET_TRIPLE MATCHES "musl")
-        add_compile_options(-include "${CMAKE_CURRENT_SOURCE_DIR}/src/musl_compat.h")
+        add_compile_options(-include "${CMAKE_CURRENT_SOURCE_DIR}/../../native/musl_compat.h")
     endif()
 endif()
 add_subdirectory("${MSGCOREUTILS_DIR}" msgcoreutils EXCLUDE_FROM_ALL)
@@ -41,7 +41,9 @@ execute_process(COMMAND node -p "require('node-addon-api').include_dir"
 get_filename_component(NODE_ADDON_API_DIR "${NODE_ADDON_API_DIR}" ABSOLUTE
     BASE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(msgcore_node PRIVATE ${CMAKE_JS_INC} ${NODE_ADDON_API_DIR})
-target_compile_definitions(msgcore_node PRIVATE NAPI_VERSION=8 NODE_ADDON_API_CPP_EXCEPTIONS)
+target_compile_definitions(msgcore_node PRIVATE NAPI_VERSION=8 NODE_ADDON_API_CPP_EXCEPTIONS
+    # A worker thread that is ended takes no exception, which is fatal without this.
+    NODE_API_SWALLOW_UNTHROWABLE_EXCEPTIONS)
 target_link_libraries(msgcore_node PRIVATE msgcoreutils_static ${CMAKE_JS_LIB})
 
 if(WIN32)
