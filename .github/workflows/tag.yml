@@ -1,6 +1,6 @@
 name: Tag
 # When an update pull request (a release/ branch of update.yml) is merged, pushes the tag of
-# each package whose version is new. The tag starts release.yml, which publishes to npm.
+# each package whose version is not on npm. The tag starts release.yml, which publishes to npm.
 on:
   pull_request:
     types: [closed]
@@ -27,12 +27,27 @@ jobs:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 0
           token: ${{ steps.app.outputs.token }}
+      # Two pull requests can raise a package to the same version and still merge cleanly.
+      # The second then has nothing new to publish, so this fails rather than skip it.
       - run: |
+          changed() { ! git diff --quiet HEAD^ HEAD -- "$@"; }
+          status=0
           for name in msgcore targetcore; do
             version=$(jq -r .version "packages/$name/package.json")
-            before=$(git show "HEAD^:packages/$name/package.json" | jq -r .version)
-            if [ "$version" != "$before" ]; then
-              git tag "$name-v$version"
-              git push origin "$name-v$version"
+            tag="$name-v$version"
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@ivyware%2f$name/$version")
+            if [ "$code" != 200 ] && [ "$code" != 404 ]; then
+              echo "::error::npm answered $code for @ivyware/$name $version."
+              status=1
+            elif [ "$code" = 404 ] && ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              git tag "$tag"
+              git push origin "$tag"
+            # Both packages contain Msgcore, and only Targetcore's contains Targetcore.
+            elif changed "packages/$name" ||
+                 { [ "$name" = targetcore ] && changed cpp-sources.env; } ||
+                 git diff HEAD^ HEAD -- cpp-sources.env | grep -q '^+MSGCORE_REF='; then
+              echo "::error::This merge changes @ivyware/$name, but $version was used before. Raise the version in a new pull request, then push the tag of that version."
+              status=1
             fi
           done
+          exit $status
