@@ -1,0 +1,18 @@
+{
+  "name": "targetcore-demo-electron-service",
+  "private": true,
+  "description": "An Electron app that talks to a C++ service over a named pipe",
+  "license": "Apache-2.0",
+  "main": "main.js",
+  "scripts": {
+    "service:build": "node service/build.js",
+    "service": "node service/run.js",
+    "start": "electron .",
+    "test": "electron test.js"
+  },
+  "dependencies": {
+    "@ivyware/msgcore": "^1.0.1",
+    "@ivyware/targetcore": "^0.1.0"
+  },
+  "devDependencies": { "electron": "^45.0.0" }
+}

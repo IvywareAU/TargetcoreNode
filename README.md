@@ -21,4 +21,9 @@ npm test
 npm run typecheck
 ```
 
+## Demos
+
+- [demos/electron-service](demos/electron-service): an Electron app that talks to a C++ service over a named pipe.
+- [demos/browser-tabs](demos/browser-tabs): browser tabs that send each other messages through a Node.js hub.
+
 [docs/ROADMAP.md](docs/ROADMAP.md) has the design decisions, release gates and open questions.

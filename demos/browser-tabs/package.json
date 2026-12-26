@@ -1,0 +1,16 @@
+{
+  "name": "targetcore-demo-browser-tabs",
+  "private": true,
+  "description": "Browser tabs that send each other messages through a Node.js hub",
+  "license": "Apache-2.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "electron test.js"
+  },
+  "dependencies": {
+    "@ivyware/msgcore": "^1.0.1",
+    "@ivyware/targetcore": "^0.1.0"
+  },
+  "devDependencies": { "electron": "^45.0.0" }
+}

@@ -5,7 +5,7 @@ The engineering part of the release plan dated 2026-12-12. Budget, pricing and m
 ## Order and gates
 
 1. **Msgcore 1.0**: `npm install` passes on every platform target.
-2. **Targetcore 1.0**: the three demos run, and cross-platform wire-format tests pass.
+2. **Targetcore 1.0**: the two programs in `demos/` run, and cross-platform wire-format tests pass. A lighting demo follows after 1.0.
 3. **NextStep 2.0**: the shared JavaScript API is agreed and a migration guide exists.
 
 ## Decisions
@@ -35,6 +35,10 @@ A Msgcore or Targetcore C++ release does this by itself: `update.yml` opens a pu
 Once only: npm accepts a trusted publisher only for a package that exists. So 0.1.0 of each package is published by hand, from the `package` artifact of a CI run, and then `IvywareAU/TargetcoreNode` with workflow `release.yml` and environment `npm` is set as the trusted publisher. The versions after it have provenance.
 
 npm records provenance only when this repository is public.
+
+## Demos
+
+Each demo is a program of its own, outside the npm workspaces, and takes both packages from npm. CI runs them with the packages it has just built. Electron plays the browser in the test of `browser-tabs`.
 
 ## Differences from the plan
 
