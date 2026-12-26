@@ -13,6 +13,7 @@ export async function run (): Promise<ReceivedMessage> {
   return hub.next('Hi', { from: 'Net' })
 }
 export const line: string = createIdentity('App', 'app.key').allowListLine
+hub.listen({ serial: 'COM3' })
 // @ts-expect-error one transport at a time
 hub.listen({ tcp: 1, pipe: 'x' })
 // @ts-expect-error objects are not data

@@ -1,18 +1,23 @@
 import { EventEmitter } from 'node:events'
 import type { Message } from '@ivyware/msgcore'
 
-/** Exactly one of `tcp`, `pipe` and `memory`. */
+/** Exactly one of `tcp`, `pipe`, `serial` and `memory`. */
 export type Transport =
   /** A TCP port. */
-  | { tcp: number; host?: string; pipe?: undefined; memory?: undefined }
+  | { tcp: number; host?: string; pipe?: undefined; serial?: undefined; memory?: undefined }
   /** A named pipe on this machine. */
-  | { pipe: string; tcp?: undefined; memory?: undefined }
+  | { pipe: string; tcp?: undefined; serial?: undefined; memory?: undefined }
+  /**
+   * A serial line to another hub: `COM3`, or a path such as `/dev/ttyUSB0`. Always 115200 baud,
+   * 8 data bits, no parity, 1 stop bit, no flow control. Needs key files or `'none'` security.
+   */
+  | { serial: string; tcp?: undefined; pipe?: undefined; memory?: undefined }
   /** Two hubs in this process. */
-  | { memory: string; tcp?: undefined; pipe?: undefined }
+  | { memory: string; tcp?: undefined; pipe?: undefined; serial?: undefined }
 
 /**
  * Who may connect.
- * - `'local'` (the default): programs on this machine, over any transport. A pipe is open
+ * - `'local'` (the default): programs on this machine, over any transport but serial. A pipe is open
  *   to this user, a TCP port to every user of the machine.
  * - `'none'`: anybody who can reach the port. Nothing is checked or encrypted.
  * - Key files: peers on the allow list. Made with createIdentity().

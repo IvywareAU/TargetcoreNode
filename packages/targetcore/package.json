@@ -1,10 +1,10 @@
 {
   "name": "@ivyware/targetcore",
-  "version": "0.1.1",
-  "description": "Peer-to-peer messaging and message routing for Node.js and Electron, with no separate broker: inter-process communication (IPC) over named pipes and P2P networking between machines over TCP, with optional end-to-end encryption.",
+  "version": "1.0.0",
+  "description": "Peer-to-peer messaging and message routing for Node.js and Electron, with no separate broker: inter-process communication (IPC) over named pipes and P2P networking over TCP or serial lines, with optional end-to-end encryption.",
   "keywords": [
     "peer-to-peer", "p2p", "messaging", "message-routing", "routing", "ipc",
-    "inter-process-communication", "named-pipe", "named-pipes", "tcp", "networking", "brokerless",
+    "inter-process-communication", "named-pipe", "named-pipes", "tcp", "serial", "rs-232", "networking", "brokerless",
     "hub", "encryption", "encrypted", "native", "electron"
   ],
   "license": "Apache-2.0",

@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@ivyware/msgcore": "^1.0.1",
-    "@ivyware/targetcore": "^0.1.0"
+    "@ivyware/targetcore": "^1.0.0"
   },
   "devDependencies": { "electron": "^45.0.0" }
 }

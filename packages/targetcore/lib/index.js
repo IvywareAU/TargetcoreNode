@@ -51,13 +51,25 @@ function checkPort (port) {
   return port
 }
 
+// Targetcore opens serial ports by number.
+function serialPort (name) {
+  if (typeof name !== 'string') throw new TypeError('A serial port is a name, such as "COM3" or "/dev/ttyUSB0"')
+  if (process.platform === 'win32') {
+    const number = /^COM([1-9]\d{0,3})$/i.exec(name)
+    if (!number) throw new RangeError(`Invalid serial port ${JSON.stringify(name)}: use a name such as "COM3"`)
+    return Number(number[1])
+  }
+  if (!/^\/[^\0]+$/.test(name)) throw new RangeError(`Invalid serial port ${JSON.stringify(name)}: use a path such as "/dev/ttyUSB0"`)
+  return native.serialPort(name)
+}
+
 function parseTransport (transport) {
   const kinds = ['tcp', 'pipe', 'memory', 'serial'].filter((kind) => transport?.[kind] !== undefined)
-  if (kinds.length !== 1) throw new TypeError('A transport is { tcp: port }, { pipe: name } or { memory: name }')
+  if (kinds.length !== 1) throw new TypeError('A transport is { tcp: port }, { pipe: name }, { serial: port } or { memory: name }')
   const kind = kinds[0]
   const value = transport[kind]
   if (kind === 'tcp') return { kind, target: '', number: checkPort(value) }
-  if (kind === 'serial') return { kind, target: '', number: value }
+  if (kind === 'serial') return { kind, target: '', number: serialPort(value) }
   checkText(`${kind} name`, value, 200)
   return { kind, target: kind === 'pipe' && !value.startsWith('\\\\') ? `\\\\.\\pipe\\${value}` : value, number: 0 }
 }
