@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>Targetcore demo</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif }
+  body { margin: 32px }
+  h1 { font-size: 20px; margin: 0 }
+  h2 { font-size: 16px; margin: 32px 0 8px }
+  p { margin: 4px 0 }
+  #state { font-weight: 600 }
+  #number { font-size: 40px; font-variant-numeric: tabular-nums; line-height: 1.2 }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 24px; margin: 12px 0 }
+  dd { margin: 0 }
+  button { font: inherit; padding: 4px 12px }
+</style>
+<h1>C++ service over a named pipe</h1>
+<p id="state" role="status">Connecting</p>
+<h2>Ticks the service has sent</h2>
+<div id="number">0</div>
+<p id="up"></p>
+<h2>The machine, as the service sees it</h2>
+<button id="ask" disabled>Ask the service</button>
+<dl id="machine"></dl>
+<script src="page.js"></script>
+</html>

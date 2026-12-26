@@ -3,3 +3,4 @@ build/
 prebuilds/
 *.tgz
 *.p2p
+demos/*/package-lock.json
