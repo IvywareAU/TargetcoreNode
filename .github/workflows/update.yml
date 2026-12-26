@@ -1,0 +1,51 @@
+name: Update
+# Opens the pull request that moves the packages to a new Msgcore or Targetcore release.
+# The release workflows of those repositories start it; it can also be started by hand.
+# Merging the pull request publishes the packages: see tag.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      library:
+        description: The C++ library that has a new release
+        required: true
+        type: choice
+        options: [targetcore, msgcore]
+      version:
+        description: Its version, e.g. 4.2.0. The tag must exist
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: update
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      LIBRARY: ${{ inputs.library }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      # The app's token: GitHub does not start CI for a pull request opened with the workflow's own.
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@v7
+        with: { ref: master, token: '${{ steps.app.outputs.token }}' }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BOT: ${{ steps.app.outputs.app-slug }}[bot]
+        run: |
+          title=$(node scripts/update-cpp.js "$LIBRARY" "$VERSION")
+          git config user.name "$BOT"
+          git config user.email "$BOT@users.noreply.github.com"
+          git switch -c "release/$LIBRARY-$VERSION"
+          git commit -am "$title"
+          git push -u origin HEAD
+          gh pr create --base master --title "$title" --body "$LIBRARY $VERSION is released. **Merging this publishes the packages whose version changed to npm**, where a version can't be reused. If the release has functions that JavaScript should offer, add them here first and raise the version to match."

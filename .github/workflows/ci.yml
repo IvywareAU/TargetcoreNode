@@ -6,11 +6,6 @@ on:
   workflow_call:
 permissions:
   contents: read
-env:
-  # The C++ sources that go into the binary. Move these on purpose, not by accident.
-  MSGCORE_REF: f8c022073520329ae3b65b4c9c3574efb98832c6
-  MSGCOREUTILS_REF: 7301b504eb037c6dc3c82b54f34f1819f68f0fc8
-  TARGETCORE_REF: 30a27dd649c620c5fdf23423c706aecd23994e83
 jobs:
   windows:
     strategy:
@@ -23,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { path: TargetcoreNode }
+      - run: grep = TargetcoreNode/cpp-sources.env >> "$GITHUB_ENV"
+        shell: bash
       - uses: actions/checkout@v7
         with: { repository: IvywareAU/Msgcore, path: Msgcore, ref: '${{ env.MSGCORE_REF }}' }
       - uses: actions/checkout@v7
@@ -59,6 +56,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { path: TargetcoreNode }
+      - run: grep = TargetcoreNode/cpp-sources.env >> "$GITHUB_ENV"
+        shell: bash
       - uses: actions/checkout@v7
         with: { repository: IvywareAU/Msgcore, path: Msgcore, ref: '${{ env.MSGCORE_REF }}' }
       - uses: actions/checkout@v7
