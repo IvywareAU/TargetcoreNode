@@ -1,12 +1,13 @@
 name: Release
-# Push a tag such as msgcore-v1.0.0 to build, test and publish that version.
+# Push a tag such as msgcore-v1.0.0 or targetcore-v1.0.0 to build, test and publish that
+# version of that package.
 #
-# npm accepts this workflow only after @ivyware/msgcore exists there and names this
-# repository and release.yml as its trusted publisher. npm adds a provenance statement
+# npm accepts this workflow only after the package exists there and names this repository
+# and release.yml as its trusted publisher. npm adds a provenance statement
 # only while this repository is public.
 on:
   push:
-    tags: ['msgcore-v*']
+    tags: ['msgcore-v*', 'targetcore-v*']
 permissions:
   contents: read
 jobs:
@@ -24,6 +25,5 @@ jobs:
         with: { node-version: 24, registry-url: 'https://registry.npmjs.org' }
       - uses: actions/download-artifact@v8
         with: { name: package }
-      - name: Check that the tag matches the package version
-        run: test "ivyware-msgcore-${GITHUB_REF_NAME#msgcore-v}.tgz" = "$(ls *.tgz)"
-      - run: npm publish ./*.tgz --access public
+      # Fails if the version in the tag is not the one that was built.
+      - run: npm publish "./ivyware-${GITHUB_REF_NAME/-v/-}.tgz" --access public

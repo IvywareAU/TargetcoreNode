@@ -5,14 +5,14 @@ npm packages over the Msgcore, Targetcore and NextStep C++ libraries.
 | Package | Status |
 |---|---|
 | [`@ivyware/msgcore`](packages/msgcore) | 1.0.0, for Windows and Linux on x64 and ARM64 |
-| [`@ivyware/targetcore`](packages/targetcore) | Not started |
-| [`@ivyware/targetcore-serial`](packages/targetcore-serial) | Not started |
+| [`@ivyware/targetcore`](packages/targetcore) | 0.1.0, for the same platforms; not on npm yet |
+| [`@ivyware/targetcore-serial`](packages/targetcore-serial) | Not decided: a package of its own, or part of `@ivyware/targetcore` |
 | [`@ivyware/nextstep`](packages/nextstep) | Not started |
 
 ## Build
 
-Clone `Msgcore` and `MsgcoreUtils` beside this directory. You need Node.js 22 or later and CMake 3.24
-or later, with Visual Studio 2026 on Windows or GCC on Linux.
+Clone `Msgcore`, `MsgcoreUtils` and `Targetcore` beside this directory. You need Node.js 22 or later and CMake 3.24
+or later, with Visual Studio 2026 on Windows, or GCC and OpenSSL 3 on Linux.
 
 ```
 npm install

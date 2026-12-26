@@ -6,8 +6,9 @@
   "workspaces": ["packages/*"],
   "engines": { "node": ">=22" },
   "scripts": {
-    "build": "npm run build -w @ivyware/msgcore",
-    "test": "npm test -w @ivyware/msgcore",
-    "typecheck": "npm run typecheck -w @ivyware/msgcore"
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "prebuild-binary": "npm run prebuild-binary --workspaces --if-present"
   }
 }

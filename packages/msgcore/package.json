@@ -15,11 +15,11 @@
   "engines": { "node": ">=22" },
   "publishConfig": { "access": "public" },
   "scripts": {
-    "build": "node scripts/build.js",
-    "prebuild-binary": "node scripts/prebuild.js",
+    "build": "node ../../scripts/build.js",
+    "prebuild-binary": "node ../../scripts/prebuild.js",
     "test": "node --test \"test/*.test.js\"",
     "typecheck": "tsc --noEmit --strict --module nodenext --types node test/types.ts",
-    "prepack": "node scripts/check-prebuilds.js"
+    "prepack": "node ../../scripts/check-prebuilds.js"
   },
   "dependencies": { "node-gyp-build": "^4.8.4" },
   "devDependencies": {

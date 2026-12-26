@@ -1,7 +1,32 @@
 {
   "name": "@ivyware/targetcore",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Hub-addressed message routing over TCP and named pipes (not implemented yet)",
-  "license": "Apache-2.0"
+  "version": "0.1.0",
+  "description": "Hub-addressed message routing between processes and machines, over TCP and named pipes",
+  "keywords": ["messaging", "routing", "hub", "ipc", "named-pipe", "tcp", "native", "electron"],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IvywareAU/TargetcoreNode.git",
+    "directory": "packages/targetcore"
+  },
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "files": ["lib", "prebuilds", "LICENSE", "NOTICE"],
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "build": "node ../../scripts/build.js",
+    "prebuild-binary": "node ../../scripts/prebuild.js",
+    "test": "node --test \"test/*.test.js\"",
+    "typecheck": "tsc --noEmit --strict --module nodenext --types node test/types.ts",
+    "prepack": "node ../../scripts/check-prebuilds.js"
+  },
+  "dependencies": { "node-gyp-build": "^4.8.4" },
+  "peerDependencies": { "@ivyware/msgcore": "^1.0.0" },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "cmake-js": "^9.0.0",
+    "node-addon-api": "^8.9.2",
+    "typescript": "^7.1.2"
+  }
 }
